@@ -21,10 +21,10 @@
     },
     "tabSize": 4,
     "insertSpaces": true,
-    "wordWrap": false,
-    "wordWrapColumn": 0,
+    "wordWrap": true,
+    "wordWrapColumn": 80,
     "wordWrapBreak": "word",
-    "indentGuides": false,
+    "indentGuides": true,
     "scrollLines": 0,
     "languageOverrides": {
       "markdown": {

@@ -2,6 +2,7 @@
 [user]
 	name = Your Name
 	email = your@email.com
+	signingkey = /Users/fmontes/.ssh/id_ed25519.pub
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
@@ -40,3 +41,5 @@
 	gpgsign = true
 [tag]
 	gpgsign = true
+[gpg "ssh"]
+	allowedSignersFile = /Users/fmontes/.ssh/allowed_signers
