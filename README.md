@@ -430,11 +430,7 @@ TTT uses its Control-based keymap for editing. Herdr owns Command shortcuts and 
 - [`home/.config/herdr-app/keys.json`](home/.config/herdr-app/keys.json) — what every key does
 - [`home/.config/herdr-app/settings.json`](home/.config/herdr-app/settings.json) — zoom and sounds
 
-Mods written here, not shipped by the app, are tracked too, one folder per mod under [`home/.config/herdr-app/mods/`](home/.config/herdr-app/mods/):
-
-- [`video`](home/.config/herdr-app/mods/video/main.js) — plays a video file in a pane: play / pause, a seek bar, sound, and 1× / 1.5× / 2× speed. Frames come from Homebrew's `ffmpeg` and sound from macOS's `afplay`. Open it with `herdr-app do pane.split '{"direction":"right","mod":"video","props":{"file":"/abs/path/clip.mp4"}}'`
-
-Everything else in that folder is the app's: `layouts/`, the shipped `mods/`, `themes/`, `icons/`, plus bookkeeping it rewrites on every start. Those are deliberately **not** tracked, because the app owns them and rewrites them in place.
+Everything else in that folder is the app's: `layouts/`, `mods/`, `themes/`, `icons/`, plus bookkeeping it rewrites on every start. Those are deliberately **not** tracked, because the app owns them and rewrites them in place.
 
 `AGENTS.md` in that folder is the real reference — 900-odd lines, regenerated on every start so it matches the installed version, and more accurate than the website. It documents the command list, the layout format, and the mod API (mods are JavaScript against GPUI, not HTML). `herdr-app commands` prints every command with its arguments.
 
