@@ -132,8 +132,5 @@ source "$HOME/.railway/env" 2>/dev/null || true
 # <<< railway initialize <<<
 
 
-# Load Angular CLI autocompletion.
-source <(ng completion script)
-
 # Turso
 export PATH="$PATH:/Users/fmontes/.turso"
