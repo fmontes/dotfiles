@@ -191,9 +191,11 @@ OmniWM's workspaces are declared rather than created on demand: `1`…`9` are li
 
 ### Tiling
 
-Workspaces default to the **Dwindle** layout, OmniWM's Hyprland-style BSP and the closest match to AeroSpace's `tiles` with `auto` orientation. A second window splits the focused tile rather than covering it, and always side by side: every new window opens as a column next to the focused one. That comes from `dwindle.smartSplit = false` with `dwindle.splitWidthMultiplier = 0.2`, which keeps Dwindle from ever stacking on its own. `Ctrl+Shift` + `j` stacks a pair by hand.
+Workspaces default to OmniWM's **Niri** layout, a scrolling strip of columns. Every new window gets its own column, half the screen wide, and nothing already open is resized: with more than two columns the strip scrolls, and the ones that do not fit sit off the edge until you focus them. `Ctrl+Shift` + `←` / `→` toward a neighbouring column stacks the window into it; the same keys pull it back out.
 
-`Ctrl+Shift` + `/` flips the workspace to OmniWM's **Niri** layout, a scrolling strip of columns, and back. It stands in for AeroSpace's accordion, which Dwindle has no equivalent for. The choice is per workspace and is saved: the key writes that workspace's `layoutType` back into `settings.luau`, which is why the workspaces there are plain tables and not built by a helper. Workspace `3` is set to Niri.
+`Ctrl+Shift` + `/` flips a workspace to **Dwindle**, OmniWM's Hyprland-style BSP and the closest match to AeroSpace's `tiles`, and back. Dwindle keeps every window on screen by splitting the focused tile, always side by side (`dwindle.smartSplit = false` with `dwindle.splitWidthMultiplier = 0.2`). The choice is per workspace and is saved: the key writes that workspace's `layoutType` back into `settings.luau`, which is why the workspaces there are plain tables and not built by a helper.
+
+`Ctrl+Shift` + `j` (flip split) and `Ctrl+Shift` + `-` / `=` (resize) are Dwindle commands and do nothing on a Niri workspace.
 
 Gaps are 6pt, uniform inside and out. Animations are off to keep latency at AeroSpace's level.
 
@@ -230,10 +232,10 @@ OmniWM's own defaults live on `Option`, which would take back word navigation an
 | `Ctrl+Shift` + `b` | Former workspace (back and forth) |
 | `Ctrl+Shift` + `f` | Fullscreen the focused window, and back |
 | `Ctrl+Shift` + `t` | Pop the focused window out of tiling into floating, and back |
-| `Ctrl+Shift` + `j` | Flip the split between side-by-side and stacked |
-| `Ctrl+Shift` + `-` / `=` | Shrink / grow the focused window |
+| `Ctrl+Shift` + `j` | Flip the split between side-by-side and stacked (Dwindle only) |
+| `Ctrl+Shift` + `-` / `=` | Shrink / grow the focused window (Dwindle only) |
 | `Ctrl+Shift` + `\` | Balance every window to equal size |
-| `Ctrl+Shift` + `/` | Switch the workspace between Dwindle and Niri |
+| `Ctrl+Shift` + `/` | Switch the workspace between Niri (default) and Dwindle |
 | `Ctrl+Shift` + `o` | Overview: every workspace and its windows on one screen |
 | `Ctrl+Shift` + `r` | Reorganize: send every window back to its home workspace |
 | `Ctrl+Shift` + `e` | Pause all OmniWM shortcuts, and resume (see below) |

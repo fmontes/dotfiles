@@ -17,7 +17,7 @@
 --   Ctrl+Shift + b         former workspace
 --   Ctrl+Shift + - / =     resize        Ctrl+Shift + j       split orientation
 --   Ctrl+Shift + f  fullscreen           Ctrl+Shift + t       float toggle
---   Ctrl+Shift + /  Dwindle <-> Niri     Ctrl+Shift + \       balance sizes
+--   Ctrl+Shift + /  Niri <-> Dwindle     Ctrl+Shift + \       balance sizes
 --   Ctrl+Shift + o  overview             Ctrl+Shift + r       reorganize (init.luau)
 --   Ctrl+Shift + e  pause / resume all shortcuts
 --
@@ -60,8 +60,7 @@ local hotkeys = {
     { id = "resizeFocusedWindow.grow", binding = "Control+Shift+Equal" },
     { id = "balanceSizes", binding = "Control+Shift+Backslash" },
 
-    -- AeroSpace's accordion has no Dwindle twin. Flipping the workspace to the
-    -- Niri scrolling strip is the nearest "too many windows, show me fewer".
+    -- Per workspace, and saved back into the workspaces table below.
     { id = "toggleWorkspaceLayout", binding = "Control+Shift+Slash" },
 
     -- Escape hatch for screen sharing or an app that fights the WM. Unlike
@@ -79,9 +78,10 @@ end
 
 local settings: OmniWMSettings = {
     general = {
-        -- Dwindle is the Hyprland-style BSP and the closest match to
-        -- AeroSpace's `tiles` + `auto` orientation. Niri is one key away.
-        defaultLayoutType = "dwindle",
+        -- Niri: a scrolling strip of columns. Every new window gets its own
+        -- column and nothing already open is resized. Dwindle, the
+        -- Hyprland-style BSP, is one key away per workspace (Ctrl+Shift+/).
+        defaultLayoutType = "niri",
         -- AeroSpace has no animations; keep it that way for latency.
         animationsEnabled = false,
         -- Pressing the key of the workspace you're on goes back, like
@@ -154,7 +154,7 @@ local settings: OmniWMSettings = {
         {
             id = "1A00973A-FC02-48E9-9CA3-E044F135E4E2",
             name = "3",
-            layoutType = "niri",
+            layoutType = "default",
             monitorAssignment = { type = "main" },
         },
         {

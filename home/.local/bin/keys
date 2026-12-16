@@ -45,7 +45,7 @@ One program, not two    herdr.app is the terminal. There is no emulator under it
 @wm  Windows  OmniWM. Config: ~/.config/omniwm/settings.luau
 # Focus and move
 ⌃ + arrows           Focus left / down / up / right
-⌃⇧ + arrows          Move the window; into a neighbour joins it as a group
+⌃⇧ + arrows          Move the window; into a neighbour stacks or groups it
 ⌃⇧F                  Fullscreen, and back
 ⌃⇧T                  Float the focused window, and back
 
@@ -59,10 +59,10 @@ One program, not two    herdr.app is the terminal. There is no emulator under it
 ⌃⇧R                  Reorganize: send every window to its home workspace
 
 # Layout
-⌃⇧J                  Flip the split: side-by-side or stacked
-⌃⇧- / ⌃⇧=            Shrink / grow the focused window
+⌃⇧J                  Flip the split: side-by-side or stacked (Dwindle only)
+⌃⇧- / ⌃⇧=            Shrink / grow the focused window (Dwindle only)
 ⌃⇧\                  Balance every window to equal size
-⌃⇧/                  Switch the workspace between Dwindle and Niri scrolling
+⌃⇧/                  Switch the workspace between Niri (default) and Dwindle
 
 # Service
 ⌃⇧E                  Pause all OmniWM shortcuts, and resume
