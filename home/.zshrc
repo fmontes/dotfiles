@@ -134,3 +134,9 @@ source "$HOME/.railway/env" 2>/dev/null || true
 
 # Turso
 export PATH="$PATH:/Users/fmontes/.turso"
+# oMLX: CLI shim path begin
+case ":$PATH:" in
+  *":$HOME/.omlx/bin:"*) ;;
+  *) export PATH="$HOME/.omlx/bin:$PATH" ;;
+esac
+# oMLX: CLI shim path end
