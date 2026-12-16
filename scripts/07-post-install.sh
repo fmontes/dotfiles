@@ -106,6 +106,19 @@ if [[ -f "$HOME/.netrc" ]]; then
   echo ".netrc permissions fixed."
 fi
 
+# ─── OmniWM login item ───────────────────────────────────────────────────────
+# settings.luau has no launch-at-login option, so without this the desktop
+# comes up untiled after every reboot. The first run asks for permission to
+# control System Events; declining only skips this step.
+omniwm_app="/Applications/OmniWM.app"
+if [[ -d "$omniwm_app" ]]; then
+  if osascript -e 'tell application "System Events" to if not (exists login item "OmniWM") then make login item at end with properties {path:"'"$omniwm_app"'", hidden:false}' >/dev/null 2>&1; then
+    echo "OmniWM set to launch at login."
+  else
+    echo "OmniWM login item failed — add it in System Settings > General > Login Items."
+  fi
+fi
+
 # ─── VS Code CLI symlink ─────────────────────────────────────────────────────
 code_bin="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
 if [[ -f "$code_bin" && "$(readlink /usr/local/bin/code 2>/dev/null)" == "$code_bin" ]]; then
