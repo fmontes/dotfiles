@@ -34,11 +34,9 @@ alias prs="gh dash"
 alias zreload="source ~/.zshrc && echo 'Reloaded'"
 
 # ─── Desktop ────────────────────────────────────────────────────────────────
-# AeroSpace has no overview GUI and parks inactive windows off-screen rather
-# than using macOS Spaces, so Mission Control is no help either. Workspaces are
-# generic and exist only while occupied, so there is nothing to label — just
-# list what is where.
-alias spaces="aerospace list-windows --all --format '%{workspace}  %{app-name}  %{window-title}' | sort -n"
+# OmniWM has a visual Overview, but a plain list is quicker to scan from the
+# shell. Needs general.ipcEnabled = true in ~/.config/omniwm/settings.luau.
+alias spaces="omniwmctl query windows --format table"
 
 # ─── Misc ───────────────────────────────────────────────────────────────────
 alias code="code --new-window"

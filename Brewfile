@@ -2,7 +2,6 @@ tap "abue-ammar/tinycast"
 tap "anomalyco/tap"
 tap "charliesbot/tap"
 tap "eugenioenko/ttt"
-tap "nikitabobko/tap"
 tap "tobi/try", "https://github.com/tobi/try"
 
 # ─── Formulae ───────────────────────────────────────────────────────────────
@@ -49,15 +48,14 @@ cask "orbstack"
 cask "tinycast"
 
 # ─── Desktop layout ─────────────────────────────────────────────────────────
-# AeroSpace tiles these in home/.config/aerospace/aerospace.toml. Workspaces
-# are generic contexts, so nothing is assigned to one — an app opens wherever
-# focus is. Only Slack and MacWhisper carry a rule, forcing windows macOS
-# mislabels as panels back into tiling.
-cask "nikitabobko/tap/aerospace"
+# OmniWM tiles these in home/.config/omniwm/settings.luau, where app rules
+# give the daily apps a home workspace for their first window. Needs macOS 26+
+# on Apple Silicon.
+cask "omniwm"
 
-cask "slack"                      # slot 3
-cask "google-chrome"              # slots 5 and 6, split by profile
-cask "visual-studio-code"         # slot 7
+cask "slack"                      # workspace 2
+cask "google-chrome"              # workspaces 4 and 5, split by profile
+cask "visual-studio-code"
 
-# Not in the layout — Warp has no slot, so it lands in overflow (slot 0).
+# Not in the layout — Warp has no home workspace.
 cask "warp"

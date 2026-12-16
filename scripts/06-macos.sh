@@ -54,9 +54,9 @@ defaults write NSGlobalDomain AppleShowAllExtensions -bool true
 defaults write NSGlobalDomain KeyRepeat -int 2
 defaults write NSGlobalDomain InitialKeyRepeat -int 15
 
-# Mission Control keyboard shortcuts — free up Ctrl for AeroSpace
+# Mission Control keyboard shortcuts — free up Ctrl for OmniWM
 #
-# AeroSpace uses plain Ctrl+arrows for focus, Ctrl+Shift+arrows to move a
+# OmniWM uses plain Ctrl+arrows for focus, Ctrl+Shift+arrows to move a
 # window, and Ctrl+1..9 for workspaces. macOS claims all of those for Spaces
 # and Mission Control, and system shortcuts win over app-registered hotkeys, so
 # they have to be off or the bindings silently do nothing.
@@ -70,7 +70,7 @@ defaults write NSGlobalDomain InitialKeyRepeat -int 15
 # because the old-style syntax stores the parameters as strings, and this table
 # wants integers. Idempotent: existing entries keep their parameters and only
 # get enabled=false; missing ones are created disabled.
-echo "  disabling Mission Control shortcuts that collide with AeroSpace..."
+echo "  disabling Mission Control shortcuts that collide with OmniWM..."
 /usr/bin/python3 - <<'PYEOF'
 import plistlib, subprocess
 
@@ -97,14 +97,14 @@ hk = dom.get("AppleSymbolicHotKeys", {})
 
 CTRL, SHIFT, OPTION, COMMAND = 262144, 131072, 524288, 1048576
 
-# Keycodes AeroSpace binds: digits 1-9, the four arrows, and the legacy 0/2
+# Keycodes OmniWM binds: digits 1-9, the four arrows, and the legacy 0/2
 # encoding ids 79-82 use for left/right.
 CLAIMED = {18, 19, 20, 21, 23, 22, 26, 28, 25, 123, 124, 125, 126, 0, 2}
 
 
 def collides(entry):
     """True when an existing entry is a bare Ctrl or Ctrl+Shift chord on a key
-    AeroSpace binds. Excluding Cmd and Option matters: it keeps this away from
+    OmniWM binds. Excluding Cmd and Option matters: it keeps this away from
     the Ctrl+Shift+Cmd+3/4 screenshot shortcuts, which share the digit keys."""
     par = (entry.get("value") or {}).get("parameters") or []
     if len(par) < 3:

@@ -2,7 +2,7 @@
 #
 # keys — show the keyboard cheatsheet for this machine.
 #
-# Four programs share the keyboard here — AeroSpace, Tinycast, herdr.app and
+# Four programs share the keyboard here — OmniWM, Tinycast, herdr.app and
 # TTT — and each one can only show you its own half. This is the cross-layer
 # view: what owns which modifier, and the chords worth remembering from each.
 #
@@ -28,8 +28,8 @@ import sys
 # "chord    what it does" split on two or more spaces.
 SHEET = r"""
 @map  Layers  who owns which modifier
-⌃ + arrows/digits    AeroSpace — focus a window, switch workspace
-⌃⇧ + anything        AeroSpace — move, resize, retile
+⌃ + arrows/digits    OmniWM — focus a window, switch workspace
+⌃⇧ + anything        OmniWM — move, resize, retile
 ⌃ + letter           TTT — editor commands
 ⌥ + arrows           TTT — word navigation and selection
 ⌘⌥↑ / ⌘⌥↓            Herdr forwards these to TTT for multiple cursors
@@ -39,35 +39,31 @@ Caps Lock            Tinycast — hyper key (⌃⌥⇧⌘)
 
 # Why it splits this way
 TTT uses Control       Herdr handles Command and translates selected keys for the editor
-⌃ has no letters        AeroSpace stays on arrows and digits, so the shell keeps ⌃A ⌃C ⌃D ⌃R ⌃W
+⌃ has no letters        OmniWM stays on arrows and digits, so the shell keeps ⌃A ⌃C ⌃D ⌃R ⌃W
 One program, not two    herdr.app is the terminal. There is no emulator under it to share keys with
 
-@wm  Windows  AeroSpace. Config: ~/.config/aerospace/aerospace.toml
+@wm  Windows  OmniWM. Config: ~/.config/omniwm/settings.luau
 # Focus and move
 ⌃ + arrows           Focus left / down / up / right
-⌃⇧ + arrows          Move the focused window
+⌃⇧ + arrows          Move the window; into a neighbour joins it as a group
 ⌃⇧F                  Fullscreen, and back
 ⌃⇧T                  Float the focused window, and back
 
 # Workspaces
 ⌃1…9                 Switch to a workspace; press again to bounce back
 ⌃⇧1…9                Send the window there, without following it
-⌃⇧[ / ⌃⇧]            Previous / next occupied workspace, wrapping
+⌃⇧[ / ⌃⇧]            Previous / next workspace, wrapping
 ⌃⇧, / ⌃⇧.            Send the window to the previous / next workspace
 ⌃⇧B                  Back to the workspace you came from
 
 # Layout
-⌃⇧G                  Group with the window to the left — two in one column
-⌃⇧J                  Flip the container: side-by-side or stacked
-⌃⇧- / ⌃⇧=            Shrink / grow along the container's axis
-⌃⇧/                  Collapse the workspace to an accordion, and back
-⌃⇧\                  Rebuild the workspace as one flat row
-⌃⇧R                  Re-apply the window rules to every open window
+⌃⇧J                  Flip the split: side-by-side or stacked
+⌃⇧- / ⌃⇧=            Shrink / grow the focused window
+⌃⇧\                  Balance every window to equal size
+⌃⇧/                  Switch the workspace between Dwindle and Niri scrolling
 
 # Service
-⌃⇧; then Esc         Service mode, then reload the config
-⌃⇧; then R           Service mode, then flatten the tree
-⌃⇧E                  Disable AeroSpace entirely
+⌃⇧E                  Pause all OmniWM shortcuts, and resume
 
 @launcher  Launcher  Tinycast. Hotkeys are exported to the repo by the pre-commit hook
 ⌥Space               Open the launcher palette

@@ -24,8 +24,8 @@ fi
 
 # Homebrew will not load a formula or cask from a third-party tap until that tap
 # is trusted, and `brew bundle` does not ask — it taps, prints one warning, and
-# skips every entry behind it. That silently cost a bootstrap tinycast,
-# aerospace and chai while the run still reported success. The Brewfile's own
+# skips every entry behind it. That silently cost a bootstrap tinycast
+# and chai while the run still reported success. The Brewfile's own
 # `tap` lines are the list of taps this setup vouches for, so trust exactly
 # those and let the list stay in one place. Trust is per-machine
 # (~/.homebrew/trust.json), so a fresh machine needs this every time.
