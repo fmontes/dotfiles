@@ -18,6 +18,7 @@
 --   Ctrl+Shift + - / =     resize        Ctrl+Shift + j       split orientation
 --   Ctrl+Shift + f  fullscreen           Ctrl+Shift + t       float toggle
 --   Ctrl+Shift + /  Dwindle <-> Niri     Ctrl+Shift + \       balance sizes
+--   Ctrl+Shift + o  overview             Ctrl+Shift + r       reorganize (init.luau)
 --   Ctrl+Shift + e  pause / resume all shortcuts
 --
 -- A supplied `hotkeys` list replaces OmniWM's defaults outright: every action
@@ -78,6 +79,9 @@ local hotkeys = {
     -- Escape hatch for screen sharing or an app that fights the WM. Unlike
     -- AeroSpace's `enable toggle`, this one is reversible from the same key.
     { id = "toggleShortcutPause", binding = "Control+Shift+E" },
+
+    -- Every workspace and its windows on one screen.
+    { id = "toggleOverview", binding = "Control+Shift+O" },
 }
 
 for n = 1, 9 do
@@ -95,6 +99,8 @@ local settings: OmniWMSettings = {
         -- Pressing the key of the workspace you're on goes back, like
         -- `workspace --auto-back-and-forth`.
         workspaceAutoBackAndForth = true,
+        -- Ctrl+Shift+] on workspace 9 lands on 1, and [ on 1 lands on 9.
+        workspaceSwitchWrapAround = true,
         -- Needed by omniwmctl, which the `spaces` alias uses.
         ipcEnabled = true,
         -- Quit and reopen an app within two minutes and its windows go back to
@@ -117,9 +123,13 @@ local settings: OmniWMSettings = {
     },
 
     dwindle = {
-        -- Split direction follows the target tile's shape, the same instinct
-        -- as AeroSpace's `default-root-container-orientation = 'auto'`.
-        smartSplit = true,
+        -- Every new window opens as a column beside the focused one. Dwindle
+        -- splits side by side while a tile is wider than its height times this
+        -- multiplier, so a low value keeps it from ever stacking. smartSplit
+        -- has to stay off: it stacked the second window on a wide display.
+        -- Ctrl+Shift+J still stacks a pair by hand.
+        smartSplit = false,
+        splitWidthMultiplier = 0.2,
     },
 
     -- The focus border AeroSpace never had. Kept thin so it reads as a hint.

@@ -55,6 +55,8 @@ One program, not two    herdr.app is the terminal. There is no emulator under it
 ⌃⇧[ / ⌃⇧]            Previous / next workspace, wrapping
 ⌃⇧, / ⌃⇧.            Send the window to the previous / next workspace
 ⌃⇧B                  Back to the workspace you came from
+⌃⇧O                  Overview: every workspace and its windows
+⌃⇧R                  Reorganize: send every window to its home workspace
 
 # Layout
 ⌃⇧J                  Flip the split: side-by-side or stacked
