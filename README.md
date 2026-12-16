@@ -17,7 +17,7 @@ This clones the repo to `~/.dotfiles` and runs the installer.
 - **Aliases** split by context. Work aliases stay local, not committed
 - **Git** with delta for diffs, gh-dash for PR reviews
 - **mise** for managing Node, Python, and Java versions
-- **[AeroSpace](https://nikitabobko.github.io/AeroSpace/)** for an Omarchy-style tiling desktop with generic workspaces
+- **[OmniWM](https://omniwm.app/)** for an Omarchy-style tiling desktop with generic workspaces
 - **[TTT](https://tttedit.dev/)** for terminal editing with familiar shortcuts and per-folder tab restoration
 - **[herdr.app](https://herdr.dev/)** as the terminal: spaces, tabs, panes and coding agents in one native window
 - **[AI](ai/)** skills and instructions for agentic coding harnesses
@@ -172,7 +172,7 @@ Only things that have to live in the shell. Standalone commands are [CLI tools](
 | App | Description |
 |---|---|
 | `1password-cli` | 1Password CLI |
-| `aerospace` | Tiling window manager, drives the desktop layout |
+| `omniwm` | Tiling window manager, drives the desktop layout |
 | `codex` | OpenAI Codex CLI |
 | `google-chrome` | Browser, two profiles: Work and personal |
 | `orbstack` | Lightweight Docker alternative |
@@ -183,31 +183,27 @@ Only things that have to live in the shell. Standalone commands are [CLI tools](
 
 ## Desktop
 
-The desktop is [AeroSpace](https://nikitabobko.github.io/AeroSpace/), configured in [`home/.config/aerospace/aerospace.toml`](home/.config/aerospace/aerospace.toml), set up to behave as much like Omarchy/Hyprland as macOS allows.
+The desktop is [OmniWM](https://omniwm.app/), configured in [`home/.config/omniwm/settings.luau`](home/.config/omniwm/settings.luau), set up to behave as much like Omarchy/Hyprland as macOS allows. It replaced AeroSpace, and the port kept the same keys and habits wherever OmniWM has an equivalent. It needs macOS 26+ on Apple Silicon.
 
-**Workspaces are generic contexts, not app slots.** Nothing is assigned anywhere. An app opens on whichever workspace has focus and tiles into it, and you arrange work by moving windows. There is no rule that sends Slack to workspace 3. If you want it there, you put it there.
+**Workspaces are mostly generic contexts.** Five daily apps have a home workspace, but it is a soft default: an app rule places only its *first* window, when none is open. Every later window opens on whichever workspace has focus, and a window you move stays moved. Everything else is unassigned.
 
-Workspaces exist only while they hold a window. There is deliberately no `persistent-workspaces` list, so `Ctrl` + `5` creates workspace 5 on demand and it disappears when you close its last window. A workspace you have emptied therefore stops existing, and `Ctrl` + its number is how you get back to it. It is recreated on arrival.
+OmniWM's workspaces are declared rather than created on demand: `1`…`9` are listed in `settings.luau`, all on the main display, so `Ctrl` + any digit always has somewhere to go.
 
 ### Tiling
 
-Windows tile. A second window in a workspace splits it rather than covering it, and `default-root-container-orientation = 'auto'` picks the axis from the container's shape: a wide container splits side by side, a tall one stacks. Nested splits alternate axis automatically (`enable-normalization-opposite-orientation-for-nested-containers`), the same instinct as Hyprland's dwindle: new windows land somewhere predictable with no manual split bookkeeping.
+Every workspace uses the **Dwindle** layout, OmniWM's Hyprland-style BSP and the closest match to AeroSpace's `tiles` with `auto` orientation. A second window splits the focused tile rather than covering it, and `dwindle.smartSplit` picks the axis from the tile's shape: a wide tile splits side by side, a tall one stacks.
 
-Gaps are 6px, uniform inside and out. AeroSpace has no animations, so there is nothing to disable for latency.
+`Ctrl+Shift` + `/` flips the workspace to OmniWM's **Niri** layout, a scrolling strip of columns, and back. It stands in for AeroSpace's accordion, which Dwindle has no equivalent for.
 
-`Ctrl+Shift` + `/` collapses a workspace into an `accordion` stack and back, for when three windows tiled is two too many. Floating is the exception rather than the default: granted per app in the window rules, or per window with `Ctrl+Shift` + `t`.
+Gaps are 6pt, uniform inside and out. Animations are off to keep latency at AeroSpace's level.
 
-`Ctrl+Shift` + `g` is how you get a column holding two windows instead of three equal ones. Three windows tile flat as `A | B | C`; focus `C`, press it, and `join-with left` wraps `B` and `C` in a nested container, which the opposite-orientation rule forces onto the other axis — so the horizontal row becomes `A` beside `B` over `C`. Only `left` is bound of the four directions, because it is the one that builds the layout; `Ctrl+Shift` + `\` flattens it back, and `Ctrl+Shift` + `j` flips the pair's axis if the two should sit side by side after all.
+Grouping is done by moving: `Ctrl+Shift` + an arrow toward a neighbouring tile joins it, and the tile becomes a tab group with a clickable rail. Pressing the same direction again on a grouped window pulls it back out. That replaces AeroSpace's `join-with left` on `Ctrl+Shift` + `g`, which is no longer bound.
 
-**There is no focus indicator**, and that is a reluctant choice. AeroSpace draws nothing around the focused window. Its author left borders out on purpose.
+**There is a focus border now**, which AeroSpace never had: 3pt, OmniWM's default colour. Set `borders.enabled = false` to go back.
 
-Moving the cursor to each newly focused window (`on-focus-changed = ['move-mouse window-lazy-center']`) was tried and removed. It reacts to *every* focus change, including ones you did not ask for: a transient window that appears, takes focus and vanishes (an unarchiving progress dialog, say) drags the cursor across the screen and abandons it there. Worse than no indicator.
+Focus-follows-mouse stays off, as does moving the cursor to the focused window. The second was tried under AeroSpace and removed: a transient window that appears, takes focus and vanishes drags the cursor across the screen and leaves it there.
 
-`on-focused-monitor-changed` is kept, because it fires only when the focused *display* changes, which no short-lived window on the current display can trigger.
-
-`focus-follows-mouse` stays off deliberately: paired with a cursor-moving hook it forms a loop, the cursor landing on a window and that landing re-triggering focus.
-
-For a real border, [JankyBorders](https://github.com/FelixKratz/JankyBorders) (`brew install felixkratz/formulae/borders`) is the usual companion, launched from `after-startup-command`. Not installed here, since it leans on private macOS APIs that major releases tend to break, but it is the only option that marks focus without reacting to focus.
+The workspace bar is off. OmniWM's default bar overlaps the menu bar and covers app menus. Flip `workspaceBar.enabled` to try it.
 
 ### Navigation
 
@@ -221,35 +217,32 @@ For a real border, [JankyBorders](https://github.com/FelixKratz/JankyBorders) (`
 | `Ctrl` + letter | Terminal. `ctrl-a`, `ctrl-c`, `ctrl-d`, `ctrl-r`, `ctrl-w` untouched |
 | `Cmd` | macOS and app shortcuts |
 
-Nothing binds a plain `Ctrl`+letter. Plain `Ctrl` is used *only* with arrows and digits, neither of which carries a control character, so the terminal keeps every readline and tmux binding it had.
+OmniWM's own defaults live on `Option`, which would take back word navigation and `Option`+digit characters. Supplying a `hotkeys` list replaces them outright: every action not listed in `settings.luau` is unassigned.
 
 | Keys | Action |
 |---|---|
 | `Ctrl` + arrows | Focus left / down / up / right |
-| `Ctrl+Shift` + arrows | Move the focused window |
-| `Ctrl` + `1`…`9` | Switch to a workspace, creating it if needed; press again to bounce back |
+| `Ctrl+Shift` + arrows | Move the focused window; toward a neighbour, join it as a group |
+| `Ctrl` + `1`…`9` | Switch to a workspace; press again to bounce back |
 | `Ctrl+Shift` + `1`…`9` | Send the focused window to a workspace, without following it |
 | `Ctrl+Shift` + `,` / `.` | Send the focused window to the previous / next workspace |
-| `Ctrl+Shift` + `[` / `]` | Previous / next occupied workspace, wrapping |
+| `Ctrl+Shift` + `[` / `]` | Previous / next workspace, wrapping |
 | `Ctrl+Shift` + `b` | Former workspace (back and forth) |
 | `Ctrl+Shift` + `f` | Fullscreen the focused window, and back |
 | `Ctrl+Shift` + `t` | Pop the focused window out of tiling into floating, and back |
-| `Ctrl+Shift` + `g` | Group the focused window with the one to its left, into one column |
-| `Ctrl+Shift` + `j` | Flip the container between side-by-side and stacked |
-| `Ctrl+Shift` + `-` / `=` | Shrink / grow the focused window along its container's axis |
-| `Ctrl+Shift` + `/` | Collapse the workspace into an accordion stack, and back |
-| `Ctrl+Shift` + `\` | Rebuild the workspace's tree as one flat row |
-| `Ctrl+Shift` + `;` then `esc` | Service mode, then reload config |
-| `Ctrl+Shift` + `r` | Re-apply the window rules to every open window |
-| `Ctrl+Shift` + `e` | Disable AeroSpace entirely (see below) |
-
-`Ctrl+Shift` + `-` / `=` need at least two tiled windows in the workspace. With one there is nothing to resize against. `Ctrl+Shift` + arrows likewise refuses, non-zero, when the window is already at the edge of its container: it declines rather than wrapping.
+| `Ctrl+Shift` + `j` | Flip the split between side-by-side and stacked |
+| `Ctrl+Shift` + `-` / `=` | Shrink / grow the focused window |
+| `Ctrl+Shift` + `\` | Balance every window to equal size |
+| `Ctrl+Shift` + `/` | Switch the workspace between Dwindle and Niri |
+| `Ctrl+Shift` + `e` | Pause all OmniWM shortcuts, and resume (see below) |
 
 Brackets take *you* to a workspace; `,` / `.` take the *window* there. Plain `Ctrl+[` is the ESC control character, which is why the cycling keys are bound only with Shift.
 
+Dropped from the AeroSpace layout because OmniWM has no equivalent: `Ctrl+Shift` + `g` (join-with left, now done by moving), `Ctrl+Shift` + `r` (re-run window rules), and the `Ctrl+Shift` + `;` service mode (OmniWM reloads on save).
+
 #### The macOS shortcuts this collides with
 
-System Settings → Keyboard → Keyboard Shortcuts → **Mission Control** owns several `Ctrl` combinations, and system shortcuts win over app-registered ones. These must be off:
+System Settings → Keyboard → Keyboard Shortcuts → **Mission Control** owns several `Ctrl` combinations, and system shortcuts win over app-registered ones. These must be off, and `scripts/06-macos.sh` turns them off:
 
 | Shortcut | Needed for |
 |---|---|
@@ -258,106 +251,59 @@ System Settings → Keyboard → Keyboard Shortcuts → **Mission Control** owns
 | **`Ctrl+Shift+←` / `Ctrl+Shift+→`** | move window left/right |
 | `Ctrl+1`…`Ctrl+9` (Switch to Desktop N) | workspace switching |
 
-The `Shift` variants of "Move left/right a space" are a separate pair of checkboxes from the plain ones and are easy to miss. They were still enabled here after the plain ones had been turned off.
+The `Shift` variants of "Move left/right a space" are a separate pair of checkboxes from the plain ones and are easy to miss.
 
 #### Why not Option, Caps, or Hyper
 
-Plain `Option` was the modifier first, and it cost `Option`+←/→ word navigation, which is used constantly. Caps Lock via a launcher's Hyper Key came next. Raycast was the launcher at the time, and its Hyper is fixed at `ctrl+alt+shift+cmd`, which consumes all four modifiers AeroSpace supports, so `Caps+Shift` was byte-identical to `Caps` and there was no second chord level, forcing moves into a toggled mode. `Ctrl` has neither problem: `Shift` is free, so move is a plain chord, and the terminal keeps its control characters because plain `Ctrl` is confined to arrows and digits. Tinycast is the launcher now and its hotkeys are freely assignable, but `Ctrl` has earned its place and there is no reason to revisit it.
+Plain `Option` was the modifier first, and it cost `Option`+←/→ word navigation, which is used constantly. Caps Lock via a launcher's Hyper Key came next, but a Hyper of all four modifiers leaves no second chord level, so moves had to go into a toggled mode. `Ctrl` has neither problem: `Shift` is free, so move is a plain chord, and the terminal keeps its control characters because plain `Ctrl` is confined to arrows and digits.
 
 ### Window rules
 
-Newly auto-floated windows receive focus so dialogs come forward when they appear. App rules then adjust layouts where needed. Nothing routes to a workspace.
-
 | App | Rule | Why |
 |---|---|---|
-| Slack | `layout tiling` | macOS reports a huddle as a utility panel, which AeroSpace auto-floats. This hands it back to tiling so a huddle sits beside the channel instead of on top of it. |
-| MacWhisper | `layout tiling` | Auto-floated the same way, since macOS does not report its window as an ordinary resizable one, but it tiles fine when told to |
-| System Settings | `layout floating` | Glanced at, not worked in |
-| 1Password | `layout floating` | Same |
-| Cap | `layout floating` | Recording overlay, a control rather than a window |
-| krisp | `layout floating` | Mic widget, same |
+| Calendar | workspace `1` | Home workspace |
+| Slack | workspace `2`, `tile` | Home workspace. macOS reports a huddle as a utility panel, which would float; tiling keeps it beside the channel |
+| Herdr | workspace `3` | Home workspace |
+| Chrome, title ends `Freddy (dotcms.com)` | workspace `4` | Work profile |
+| Chrome, title ends `Chrome - Freddy` | workspace `5` | Personal profile |
+| MacWhisper | `tile` | Reported as a panel too, but tiles fine |
+| System Settings, 1Password | `float` | Glanced at, not worked in |
+| Cap, krisp | `float` | Recording overlay and mic widget: controls, not windows |
 
-The Slack rule deliberately does not match on the title. Slack sets the `Huddle:` title a moment *after* the window appears, so a `~= "^Huddle:"` pattern never matches at detection time. It works only when re-run afterwards, which is a good way to be fooled into thinking a rule is correct. Tiling every Slack window sidesteps the race.
+A workspace rule places an app's first window only, when the app has none open. OmniWM never moves a window it already manages on its own; `omniwmctl rule apply --window <id>` (or `--pid <pid>`, or `--focused`) is the explicit way to send a stray home.
 
-**Dialogs float and come forward.** [AeroSpace recognizes dialogs](https://nikitabobko.github.io/AeroSpace/guide#dialog-heuristics) through macOS accessibility information and its own heuristics. Floating alone does not activate the app, so the first rule focuses newly auto-floated windows before continuing to the app rules. This also brings auto-floated utility panels forward. When testing a rule, `open -a TextEdit` with no argument opens TextEdit's *Open* dialog, which floats, while `open -a TextEdit somefile.txt` opens a document window, which tiles.
+`general.restoreReopenedAppWindows` is on: quit an app and reopen it within two minutes and its windows go back where they were, even over a workspace rule. Placement also survives an OmniWM restart or reboot. It is kept in `~/.local/state/omniwm`.
 
-`Ctrl+Shift` + `r` re-applies these rules to every open window. It picks up apps that were already running before their rules existed, and also brings floating windows forward, potentially switching workspaces.
+Supplying `appRules` replaces OmniWM's 13 shipped rules, which only set minimum sizes for apps like Chrome and Safari. Add them back from **Settings → App Rules** if a window misbehaves when shrunk.
 
-### Restoring the layout
+#### Chrome profiles
 
-`restore-layout` is the one place a specific arrangement is written down:
-
-```
-1 Calendar   2 Slack   3 Herdr   4 Chrome Work   5 Chrome Me
-```
-
-```
-restore-layout            reset to the plan
-restore-layout --dry-run  report what it would do, change nothing
-```
-
-It is a **reset**, not a policy. Nothing enforces the arrangement continuously, so move a window afterwards and it stays moved. But every run ends in the same state regardless of what it started from:
-
-- A window in the wrong place is **moved** to its workspace. All of them, not just the first, so three stray Chrome windows are gathered rather than one picked and the rest ignored.
-- A missing app is **launched** on its workspace. With no routing rules, the script focuses the target workspace first and launches there. The window lands correctly because that is where you were, not because a rule dragged it.
-- An app already in the right place is left untouched.
-
-So the end state depends only on the plan, never on how far things had drifted. It never closes anything and never opens a second window of an app already up, which is what makes it safe to run repeatedly. The workspace numbers live in that script and nowhere else. There is no `aerospace.toml` rule backing them up.
-
-Three details it depends on:
-
-- **Chrome is launched per profile.** One process serves every profile, so activating the bundle ID cannot reach a specific one; the script passes `--profile-directory` (`Profile 1` for Work, `Default` for Me) with `open -n`. That is only safe because the window check already established the profile has no window. Renaming a Chrome profile breaks the title patterns it matches on.
-- **It waits for each launched window before moving on.** The window has to exist before focus moves to the next workspace, or it would be born on the wrong one. Chrome also sets its profile suffix a moment after the window appears.
-- **It flattens every workspace it added to.** Moving several windows in can leave nesting from the order they arrived, so without this two runs could produce the same windows in different shapes, the opposite of a reset.
-
-VS Code is deliberately absent: launching it with no project gives an empty window, which is worse than an empty workspace.
-
-### Turning it off
-
-`Ctrl+Shift` + `e` disables AeroSpace: hidden workspaces come back on screen and key events stop being intercepted. Useful for screen sharing, or for an app that fights the window manager. Option, Ctrl and Cmd are untouched either way, so there is nothing to hand back.
-
-It is one-way. While disabled the server rejects every command except `aerospace enable on`, and no binding fires, so the key cannot undo itself. Re-enable from the menu bar icon or that command.
-
-### Seeing what is where
-
-AeroSpace has no overview GUI (its tray icon shows only the active workspace) and it parks inactive windows off-screen rather than using native macOS Spaces, so Mission Control shows everything jumbled into one Space. Run `spaces`:
-
-```
-$ spaces
-1  Calendar  Calendar
-3  Slack     analysts (Channel) - dotCMS - Slack
-3  krisp     Krisp Notification
-5  Google Chrome  New Tab - Google Chrome - Freddy (dotcms.com)
-```
-
-It is a plain `aerospace list-windows` piped through `sort`, defined in [`home/.config/zsh/aliases.zsh`](home/.config/zsh/aliases.zsh). With generic workspaces there is nothing to label, so there is nothing to keep in sync.
-
-### Monitors
-
-Every workspace is pinned to the main display via `workspace-to-monitor-force-assignment`, so behaviour is identical on the MacBook screen alone and with an external monitor attached: everything follows whichever display macOS calls main (System Settings → Displays). That is what stops a workspace turning up on a monitor you did not expect.
-
-The cost is that the non-main display holds nothing, so `alt` + arrows has no second monitor to cross into even though the bindings are set up for it (`--boundaries all-monitors-outer-frame`). Delete the whole block to let AeroSpace spread workspaces across both displays.
-
-### Chrome and window titles
-
-Nothing routes by title any more, but `restore-layout` still has to tell two Chrome profiles apart, and Chrome is the one app where that is possible. Once more than one profile is running it appends the profile name to every window title:
+One Chrome process serves both profiles, so the title is the only thing that tells them apart. Once more than one profile is running, Chrome appends the profile name:
 
 ```
 … - Google Chrome - Freddy              → the Default profile
 … - Google Chrome - Freddy (dotcms.com) → Profile 1
 ```
 
-Three things this depends on:
+Anchor the pattern, because bare `Freddy` is a prefix of `Freddy (dotcms.com)`. Renaming a Chrome profile silently breaks it, and with one profile running Chrome drops the suffix entirely. Chrome also sets the suffix a moment *after* the window appears, so a fresh Chrome window can miss its rule and open where you are. Focus it and run `omniwmctl rule apply` once the title has settled.
 
-- **Anchor the pattern.** Bare `Freddy` is a prefix of `Freddy (dotcms.com)` and matches both profiles.
-- **Renaming a Chrome profile silently breaks it.** The profile name is hardcoded.
-- **With one profile running, Chrome drops the suffix entirely**, so neither pattern matches.
+### Turning it off
 
-Other identifiers do not work for this: `window-id` is reassigned at runtime, and both profiles share one `app-pid` and one bundle path.
+`Ctrl+Shift` + `e` pauses every OmniWM shortcut and hands the keys to the focused app; the border turns amber while paused. Useful for screen sharing, remote desktops, or an app that fights the window manager. Unlike AeroSpace's `enable toggle`, the same key resumes. Windows stay tiled while paused.
+
+### Seeing what is where
+
+`Option+Shift+O` is unbound, so OmniWM's Overview is reachable from the menu bar icon or by binding `toggleOverview`. From the shell, run `spaces`, an alias for `omniwmctl query windows --format table` defined in [`home/.config/zsh/aliases.zsh`](home/.config/zsh/aliases.zsh).
+
+### Monitors
+
+Every workspace is assigned to the `main` display, so behaviour is identical on the MacBook screen alone and with an external monitor attached. That is what stops a workspace turning up on a monitor you did not expect. The non-main display holds nothing. Change a workspace's `monitorAssignment` to `secondary` to spread out.
+
+OmniWM requires **System Settings → Desktop & Dock → Displays have separate Spaces** to be on. That is the macOS default.
 
 ### Changing things
 
-Adding an app to `restore-layout` is one edit: an entry in its `PLAN` array, plus a `launch()` case if it needs more than `open -b <bundle-id>`. Nothing else has to stay in sync.
+Giving an app a home workspace is an `assignToWorkspace` rule in `settings.luau`.
 
 Find a bundle ID with:
 
@@ -365,22 +311,9 @@ Find a bundle ID with:
 osascript -e 'id of app "Slack"'
 ```
 
-Config reloads on save (`auto-reload-config = true`). To check it before trusting it:
+`settings.luau` reloads on save, and the Settings window edits the same file through the symlink. A typo rejects the whole file: OmniWM keeps the last working settings and shows the file and line. For editor completion, point luau-lsp at `~/.config/omniwm/omniwm-config.d.luau`, which OmniWM writes at launch.
 
-```bash
-aerospace reload-config --dry-run
-```
-
-Reloading does not re-apply rules to windows that are already open. A rule only fires when a window is first detected. Rather than restarting AeroSpace, apply it retroactively:
-
-```bash
-aerospace run-callback --for-every-window on-window-detected   # re-apply to everything
-aerospace run-callback --window-id <id> on-window-detected     # test one rule
-```
-
-The second form is the way to check a rule against a live window; it forwards the output of every command in the callback.
-
-AeroSpace needs Accessibility access (System Settings → Privacy & Security → Accessibility) before it can move any windows.
+OmniWM needs **Accessibility** and **Input Monitoring** (System Settings → Privacy & Security) before it can move windows or see its hotkeys.
 
 ## TTT
 
@@ -414,7 +347,7 @@ Collapsing to one program also collapsed the keyboard problem. Four programs use
 
 | Layer | Owns |
 |---|---|
-| AeroSpace | `ctrl+arrows`, `ctrl+digits`, `ctrl+shift+*` |
+| OmniWM | `ctrl+arrows`, `ctrl+digits`, `ctrl+shift+*` |
 | TTT | `ctrl+letter`, `alt+letter`, `alt+shift+*` |
 | herdr.app | all of `cmd+*`, including `cmd+alt+*` |
 | Tinycast | Caps Lock, as a `⌃⌥⇧⌘` hyper key |
@@ -455,7 +388,7 @@ The app's shipped keymap is kept as it is, with the terminal adjustments below. 
 | `⌘B` / `⌘P` / `⌘⇧P` | Sidebar, picker, command palette |
 | `F2` / `⇧F2` | Rename tab / space |
 
-**`ctrl-1`…`ctrl-9` were removed.** The app ships them as `space.select:1`…`9`, but AeroSpace registers `Ctrl`+digits as system hotkeys and wins before herdr sees the key, so they were bindings that could never fire. Spaces are reachable on `⌘⌥[` / `⌘⌥]` and through the picker.
+**`ctrl-1`…`ctrl-9` were removed.** The app ships them as `space.select:1`…`9`, but the window manager registers `Ctrl`+digits as system hotkeys and wins before herdr sees the key, so they were bindings that could never fire. Spaces are reachable on `⌘⌥[` / `⌘⌥]` and through the picker.
 
 **Five navigation and scrollback `terminal` bindings send escape sequences** instead of running a command, which is the same job Ghostty's `keybind = cmd+left=csi:H` used to do. TTT's additional cursor bindings are described [above](#ttt):
 
@@ -505,7 +438,7 @@ The plugins that came from other people — annotate, reviewr, automatic-rename 
 
 ## Warp
 
-Warp is still installed but no longer the daily terminal. It has no AeroSpace slot and lands in overflow. Its config is tracked anyway, because rebuilding those agent permission lists by hand would be miserable:
+Warp is still installed but no longer the daily terminal. It has no home workspace. Its config is tracked anyway, because rebuilding those agent permission lists by hand would be miserable:
 
 - [`home/.warp/settings.toml`](home/.warp/settings.toml): agent execution profiles and command denylist, the secret-redaction regexes, appearance, the `Ctrl+'` dedicated-window hotkey
 - [`home/.warp/tab_configs/startup_config.toml`](home/.warp/tab_configs/startup_config.toml): what a new tab opens with
@@ -619,14 +552,13 @@ dotfiles/
     │   ├── herdr-sessions    # Resume herdr's agent sessions after a reboot
     │   ├── keys              # Keyboard cheatsheet across all four layers
     │   ├── new-tool          # Scaffold a new one
-    │   ├── restore-layout    # Reset apps onto workspaces 1-5
     │   └── tools             # List what is installed
     ├── .warp/
     │   ├── settings.toml     # Agent profiles, redaction, appearance
     │   └── tab_configs/      # What a new tab opens with
     └── .config/
-        ├── aerospace/
-        │   └── aerospace.toml # Tiling, window rules, keys
+        ├── omniwm/
+        │   └── settings.luau  # Tiling, window rules, keys
         ├── fresh/           # Legacy Fresh configuration
         ├── ttt/
         │   ├── keybindings.json
