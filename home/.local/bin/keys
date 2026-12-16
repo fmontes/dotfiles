@@ -60,7 +60,7 @@ One program, not two    herdr.app is the terminal. There is no emulator under it
 
 # Layout
 ⌃⇧J                  Flip the split: side-by-side or stacked (Dwindle only)
-⌃⇧- / ⌃⇧=            Shrink / grow the focused window (Dwindle only)
+⌃⇧- / ⌃⇧=            Shrink / grow the focused window, or its column in Niri
 ⌃⇧\                  Balance every window to equal size
 ⌃⇧/                  Switch the workspace between Niri (default) and Dwindle
 

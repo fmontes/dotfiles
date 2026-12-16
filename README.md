@@ -195,7 +195,7 @@ Workspaces default to OmniWM's **Niri** layout, a scrolling strip of columns. Ev
 
 `Ctrl+Shift` + `/` flips a workspace to **Dwindle**, OmniWM's Hyprland-style BSP and the closest match to AeroSpace's `tiles`, and back. Dwindle keeps every window on screen by splitting the focused tile, always side by side (`dwindle.smartSplit = false` with `dwindle.splitWidthMultiplier = 0.2`). The choice is per workspace and is saved: the key writes that workspace's `layoutType` back into `settings.luau`, which is why the workspaces there are plain tables and not built by a helper.
 
-`Ctrl+Shift` + `j` (flip split) and `Ctrl+Shift` + `-` / `=` (resize) are Dwindle commands and do nothing on a Niri workspace.
+`Ctrl+Shift` + `-` / `=` resize in both layouts: in Niri they change the focused column's width by a tenth of the screen, in Dwindle they shrink or grow the focused tile. The two layouts have separate resize commands, so the keys are bound in [`init.luau`](home/.config/omniwm/init.luau), which picks the one that applies. `Ctrl+Shift` + `j` (flip split) is a Dwindle command and does nothing on a Niri workspace.
 
 Gaps are 6pt, uniform inside and out. Animations are off to keep latency at AeroSpace's level.
 
@@ -233,7 +233,7 @@ OmniWM's own defaults live on `Option`, which would take back word navigation an
 | `Ctrl+Shift` + `f` | Fullscreen the focused window, and back |
 | `Ctrl+Shift` + `t` | Pop the focused window out of tiling into floating, and back |
 | `Ctrl+Shift` + `j` | Flip the split between side-by-side and stacked (Dwindle only) |
-| `Ctrl+Shift` + `-` / `=` | Shrink / grow the focused window (Dwindle only) |
+| `Ctrl+Shift` + `-` / `=` | Shrink / grow the focused window; in Niri, the column's width |
 | `Ctrl+Shift` + `\` | Balance every window to equal size |
 | `Ctrl+Shift` + `/` | Switch the workspace between Niri (default) and Dwindle |
 | `Ctrl+Shift` + `o` | Overview: every workspace and its windows on one screen |
@@ -565,7 +565,7 @@ dotfiles/
     └── .config/
         ├── omniwm/
         │   ├── settings.luau  # Tiling, window rules, keys
-        │   └── init.luau      # Scripted bindings (reorganize)
+        │   └── init.luau      # Scripted bindings (reorganize, resize)
         ├── fresh/           # Legacy Fresh configuration
         ├── ttt/
         │   ├── keybindings.json

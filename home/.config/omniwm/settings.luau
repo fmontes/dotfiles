@@ -56,8 +56,8 @@ local hotkeys = {
     { id = "toggleFullscreen", binding = "Control+Shift+F" },
     { id = "toggleFocusedWindowFloating", binding = "Control+Shift+T" },
     { id = "toggleSplit", binding = "Control+Shift+J" },
-    { id = "resizeFocusedWindow.shrink", binding = "Control+Shift+Minus" },
-    { id = "resizeFocusedWindow.grow", binding = "Control+Shift+Equal" },
+    -- Ctrl+Shift + - / = (resize) are bound in init.luau: the resize command
+    -- differs between Niri and Dwindle, so the key has to pick one at runtime.
     { id = "balanceSizes", binding = "Control+Shift+Backslash" },
 
     -- Per workspace, and saved back into the workspaces table below.
