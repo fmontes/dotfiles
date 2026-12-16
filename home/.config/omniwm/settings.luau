@@ -28,18 +28,6 @@
 -- Runtime state (window placements, clipboard) lives in ~/.local/state/omniwm,
 -- not here, so this file stays clean for dotfiles.
 
-local function ws(name: string, id: string)
-    -- Every workspace on the main display, as with AeroSpace's
-    -- workspace-to-monitor-force-assignment: behaviour is identical on the
-    -- laptop alone and docked.
-    return {
-        id = id,
-        name = name,
-        layoutType = "default",
-        monitorAssignment = { type = "main" },
-    }
-end
-
 local hotkeys = {
     -- ── Focus: plain Ctrl + arrows ──────────────────────────────────────────
     { id = "focus.left", binding = "Control+Left Arrow" },
@@ -101,7 +89,7 @@ local settings: OmniWMSettings = {
         workspaceAutoBackAndForth = true,
         -- Ctrl+Shift+] on workspace 9 lands on 1, and [ on 1 lands on 9.
         workspaceSwitchWrapAround = true,
-        -- Needed by omniwmctl, which the `spaces` alias uses.
+        -- Needed by omniwmctl, which the `workspaces` alias uses.
         ipcEnabled = true,
         -- Quit and reopen an app within two minutes and its windows go back to
         -- the workspace they were on, even over an assignToWorkspace rule.
@@ -146,16 +134,65 @@ local settings: OmniWMSettings = {
 
     hotkeys = hotkeys,
 
+    -- Every workspace on the main display, so behaviour is identical on the
+    -- laptop alone and docked. These are written out as plain tables, not
+    -- built by a helper: Ctrl+Shift+/ saves the workspace's layoutType back
+    -- into this file, and OmniWM refuses to rewrite a computed value.
     workspaces = {
-        ws("1", "34265B22-08E5-4500-93FA-8916BAE0CF2A"),
-        ws("2", "4BEBDB20-A7A0-483E-8A74-4B42CB5F240A"),
-        ws("3", "1A00973A-FC02-48E9-9CA3-E044F135E4E2"),
-        ws("4", "4A37A01C-C4FD-42F0-880D-DC7D201F0FB0"),
-        ws("5", "F5945D26-ABD5-4148-BA4B-E09F08EE96C0"),
-        ws("6", "D4AC4421-DC21-44CD-AB53-0DEC82878258"),
-        ws("7", "6B4D796D-8D23-49AF-8AB0-75597AA607EA"),
-        ws("8", "3BB071F9-DE56-4DDE-9A5C-9A88DFB9BE32"),
-        ws("9", "61C8369E-71B9-4626-8D5E-3348597B0718"),
+        {
+            id = "34265B22-08E5-4500-93FA-8916BAE0CF2A",
+            name = "1",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "4BEBDB20-A7A0-483E-8A74-4B42CB5F240A",
+            name = "2",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "1A00973A-FC02-48E9-9CA3-E044F135E4E2",
+            name = "3",
+            layoutType = "niri",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "4A37A01C-C4FD-42F0-880D-DC7D201F0FB0",
+            name = "4",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "F5945D26-ABD5-4148-BA4B-E09F08EE96C0",
+            name = "5",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "D4AC4421-DC21-44CD-AB53-0DEC82878258",
+            name = "6",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "6B4D796D-8D23-49AF-8AB0-75597AA607EA",
+            name = "7",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "3BB071F9-DE56-4DDE-9A5C-9A88DFB9BE32",
+            name = "8",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "61C8369E-71B9-4626-8D5E-3348597B0718",
+            name = "9",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
     },
 
     appRules = {
@@ -195,6 +232,17 @@ local settings: OmniWMSettings = {
         -- Transient recording / mic controls.
         { bundleId = "so.cap.desktop", layout = "float" },
         { bundleId = "ai.krisp.krispMac", layout = "float" },
+    },
+    niri = {
+        fitToVisibleContainerCount = true,
+        visibleContainerCount = 1,
+        infiniteLoop = true,
+        centerFocusedColumn = "never",
+        keepStripEndsOnScreen = false,
+    },
+    quakeTerminal = {
+        enabled = false,
+        provider = "ghostty",
     },
 }
 

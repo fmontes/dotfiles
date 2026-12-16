@@ -191,9 +191,9 @@ OmniWM's workspaces are declared rather than created on demand: `1`…`9` are li
 
 ### Tiling
 
-Every workspace uses the **Dwindle** layout, OmniWM's Hyprland-style BSP and the closest match to AeroSpace's `tiles` with `auto` orientation. A second window splits the focused tile rather than covering it, and always side by side: every new window opens as a column next to the focused one. That comes from `dwindle.smartSplit = false` with `dwindle.splitWidthMultiplier = 0.2`, which keeps Dwindle from ever stacking on its own. `Ctrl+Shift` + `j` stacks a pair by hand.
+Workspaces default to the **Dwindle** layout, OmniWM's Hyprland-style BSP and the closest match to AeroSpace's `tiles` with `auto` orientation. A second window splits the focused tile rather than covering it, and always side by side: every new window opens as a column next to the focused one. That comes from `dwindle.smartSplit = false` with `dwindle.splitWidthMultiplier = 0.2`, which keeps Dwindle from ever stacking on its own. `Ctrl+Shift` + `j` stacks a pair by hand.
 
-`Ctrl+Shift` + `/` flips the workspace to OmniWM's **Niri** layout, a scrolling strip of columns, and back. It stands in for AeroSpace's accordion, which Dwindle has no equivalent for.
+`Ctrl+Shift` + `/` flips the workspace to OmniWM's **Niri** layout, a scrolling strip of columns, and back. It stands in for AeroSpace's accordion, which Dwindle has no equivalent for. The choice is per workspace and is saved: the key writes that workspace's `layoutType` back into `settings.luau`, which is why the workspaces there are plain tables and not built by a helper. Workspace `3` is set to Niri.
 
 Gaps are 6pt, uniform inside and out. Animations are off to keep latency at AeroSpace's level.
 
@@ -297,7 +297,7 @@ Anchor the pattern, because bare `Freddy` is a prefix of `Freddy (dotcms.com)`. 
 
 ### Seeing what is where
 
-`Ctrl+Shift` + `o` opens OmniWM's Overview, every workspace and its windows on one screen. From the shell, run `spaces`, an alias for `omniwmctl query windows --format table` defined in [`home/.config/zsh/aliases.zsh`](home/.config/zsh/aliases.zsh).
+`Ctrl+Shift` + `o` opens OmniWM's Overview, every workspace and its windows on one screen. From the shell, run `workspaces`, an alias for `omniwmctl query windows --format table` defined in [`home/.config/zsh/aliases.zsh`](home/.config/zsh/aliases.zsh).
 
 ### Monitors
 
