@@ -36,7 +36,7 @@ alias zreload="source ~/.zshrc && echo 'Reloaded'"
 # ─── Desktop ────────────────────────────────────────────────────────────────
 # OmniWM has a visual Overview, but a plain list is quicker to scan from the
 # shell. Needs general.ipcEnabled = true in ~/.config/omniwm/settings.luau.
-alias spaces="omniwmctl query windows --format table"
+alias workspaces="omniwmctl query windows --format table"
 
 # ─── Misc ───────────────────────────────────────────────────────────────────
 alias code="code --new-window"

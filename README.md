@@ -191,9 +191,11 @@ OmniWM's workspaces are declared rather than created on demand: `1`…`9` are li
 
 ### Tiling
 
-Every workspace uses the **Dwindle** layout, OmniWM's Hyprland-style BSP and the closest match to AeroSpace's `tiles` with `auto` orientation. A second window splits the focused tile rather than covering it, and `dwindle.smartSplit` picks the axis from the tile's shape: a wide tile splits side by side, a tall one stacks.
+Workspaces default to OmniWM's **Niri** layout, a scrolling strip of columns. Every new window gets its own column, half the screen wide, and nothing already open is resized: with more than two columns the strip scrolls, and the ones that do not fit sit off the edge until you focus them. `Ctrl+Shift` + `←` / `→` toward a neighbouring column stacks the window into it; the same keys pull it back out.
 
-`Ctrl+Shift` + `/` flips the workspace to OmniWM's **Niri** layout, a scrolling strip of columns, and back. It stands in for AeroSpace's accordion, which Dwindle has no equivalent for.
+`Ctrl+Shift` + `/` flips a workspace to **Dwindle**, OmniWM's Hyprland-style BSP and the closest match to AeroSpace's `tiles`, and back. Dwindle keeps every window on screen by splitting the focused tile, always side by side (`dwindle.smartSplit = false` with `dwindle.splitWidthMultiplier = 0.2`). The choice is per workspace and is saved: the key writes that workspace's `layoutType` back into `settings.luau`, which is why the workspaces there are plain tables and not built by a helper.
+
+`Ctrl+Shift` + `-` / `=` resize in both layouts: in Niri they change the focused column's width by a tenth of the screen, in Dwindle they shrink or grow the focused tile. The two layouts have separate resize commands, so the keys are bound in [`init.luau`](home/.config/omniwm/init.luau), which picks the one that applies. `Ctrl+Shift` + `j` (flip split) is a Dwindle command and does nothing on a Niri workspace.
 
 Gaps are 6pt, uniform inside and out. Animations are off to keep latency at AeroSpace's level.
 
@@ -230,15 +232,17 @@ OmniWM's own defaults live on `Option`, which would take back word navigation an
 | `Ctrl+Shift` + `b` | Former workspace (back and forth) |
 | `Ctrl+Shift` + `f` | Fullscreen the focused window, and back |
 | `Ctrl+Shift` + `t` | Pop the focused window out of tiling into floating, and back |
-| `Ctrl+Shift` + `j` | Flip the split between side-by-side and stacked |
-| `Ctrl+Shift` + `-` / `=` | Shrink / grow the focused window |
+| `Ctrl+Shift` + `j` | Flip the split between side-by-side and stacked (Dwindle only) |
+| `Ctrl+Shift` + `-` / `=` | Shrink / grow the focused window; in Niri, the column's width |
 | `Ctrl+Shift` + `\` | Balance every window to equal size |
-| `Ctrl+Shift` + `/` | Switch the workspace between Dwindle and Niri |
+| `Ctrl+Shift` + `/` | Switch the workspace between Niri (default) and Dwindle |
+| `Ctrl+Shift` + `o` | Overview: every workspace and its windows on one screen |
+| `Ctrl+Shift` + `r` | Reorganize: send every window back to its home workspace |
 | `Ctrl+Shift` + `e` | Pause all OmniWM shortcuts, and resume (see below) |
 
 Brackets take *you* to a workspace; `,` / `.` take the *window* there. Plain `Ctrl+[` is the ESC control character, which is why the cycling keys are bound only with Shift.
 
-Dropped from the AeroSpace layout because OmniWM has no equivalent: `Ctrl+Shift` + `g` (join-with left, now done by moving), `Ctrl+Shift` + `r` (re-run window rules), and the `Ctrl+Shift` + `;` service mode (OmniWM reloads on save).
+Dropped from the AeroSpace layout because OmniWM has no equivalent: `Ctrl+Shift` + `g` (join-with left, now done by moving) and the `Ctrl+Shift` + `;` service mode (OmniWM reloads on save).
 
 #### The macOS shortcuts this collides with
 
@@ -272,6 +276,8 @@ Plain `Option` was the modifier first, and it cost `Option`+←/→ word navigat
 
 A workspace rule places an app's first window only, when the app has none open. OmniWM never moves a window it already manages on its own; `omniwmctl rule apply --window <id>` (or `--pid <pid>`, or `--focused`) is the explicit way to send a stray home.
 
+`Ctrl+Shift` + `r` does that for every open window at once. It is the replacement for the old `restore-layout` script, and lives in [`home/.config/omniwm/init.luau`](home/.config/omniwm/init.luau) because a binding that runs a function cannot go in `settings.luau`. It only moves windows: a window with no rule stays put, and an app that is not running is not launched.
+
 `general.restoreReopenedAppWindows` is on: quit an app and reopen it within two minutes and its windows go back where they were, even over a workspace rule. Placement also survives an OmniWM restart or reboot. It is kept in `~/.local/state/omniwm`.
 
 Supplying `appRules` replaces OmniWM's 13 shipped rules, which only set minimum sizes for apps like Chrome and Safari. Add them back from **Settings → App Rules** if a window misbehaves when shrunk.
@@ -293,7 +299,7 @@ Anchor the pattern, because bare `Freddy` is a prefix of `Freddy (dotcms.com)`. 
 
 ### Seeing what is where
 
-`Option+Shift+O` is unbound, so OmniWM's Overview is reachable from the menu bar icon or by binding `toggleOverview`. From the shell, run `spaces`, an alias for `omniwmctl query windows --format table` defined in [`home/.config/zsh/aliases.zsh`](home/.config/zsh/aliases.zsh).
+`Ctrl+Shift` + `o` opens OmniWM's Overview, every workspace and its windows on one screen. From the shell, run `workspaces`, an alias for `omniwmctl query windows --format table` defined in [`home/.config/zsh/aliases.zsh`](home/.config/zsh/aliases.zsh).
 
 ### Monitors
 
@@ -558,7 +564,8 @@ dotfiles/
     │   └── tab_configs/      # What a new tab opens with
     └── .config/
         ├── omniwm/
-        │   └── settings.luau  # Tiling, window rules, keys
+        │   ├── settings.luau  # Tiling, window rules, keys
+        │   └── init.luau      # Scripted bindings (reorganize, resize)
         ├── fresh/           # Legacy Fresh configuration
         ├── ttt/
         │   ├── keybindings.json

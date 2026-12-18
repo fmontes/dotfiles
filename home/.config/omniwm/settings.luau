@@ -17,7 +17,8 @@
 --   Ctrl+Shift + b         former workspace
 --   Ctrl+Shift + - / =     resize        Ctrl+Shift + j       split orientation
 --   Ctrl+Shift + f  fullscreen           Ctrl+Shift + t       float toggle
---   Ctrl+Shift + /  Dwindle <-> Niri     Ctrl+Shift + \       balance sizes
+--   Ctrl+Shift + /  Niri <-> Dwindle     Ctrl+Shift + \       balance sizes
+--   Ctrl+Shift + o  overview             Ctrl+Shift + r       reorganize (init.luau)
 --   Ctrl+Shift + e  pause / resume all shortcuts
 --
 -- A supplied `hotkeys` list replaces OmniWM's defaults outright: every action
@@ -26,18 +27,6 @@
 --
 -- Runtime state (window placements, clipboard) lives in ~/.local/state/omniwm,
 -- not here, so this file stays clean for dotfiles.
-
-local function ws(name: string, id: string)
-    -- Every workspace on the main display, as with AeroSpace's
-    -- workspace-to-monitor-force-assignment: behaviour is identical on the
-    -- laptop alone and docked.
-    return {
-        id = id,
-        name = name,
-        layoutType = "default",
-        monitorAssignment = { type = "main" },
-    }
-end
 
 local hotkeys = {
     -- ── Focus: plain Ctrl + arrows ──────────────────────────────────────────
@@ -67,17 +56,19 @@ local hotkeys = {
     { id = "toggleFullscreen", binding = "Control+Shift+F" },
     { id = "toggleFocusedWindowFloating", binding = "Control+Shift+T" },
     { id = "toggleSplit", binding = "Control+Shift+J" },
-    { id = "resizeFocusedWindow.shrink", binding = "Control+Shift+Minus" },
-    { id = "resizeFocusedWindow.grow", binding = "Control+Shift+Equal" },
+    -- Ctrl+Shift + - / = (resize) are bound in init.luau: the resize command
+    -- differs between Niri and Dwindle, so the key has to pick one at runtime.
     { id = "balanceSizes", binding = "Control+Shift+Backslash" },
 
-    -- AeroSpace's accordion has no Dwindle twin. Flipping the workspace to the
-    -- Niri scrolling strip is the nearest "too many windows, show me fewer".
+    -- Per workspace, and saved back into the workspaces table below.
     { id = "toggleWorkspaceLayout", binding = "Control+Shift+Slash" },
 
     -- Escape hatch for screen sharing or an app that fights the WM. Unlike
     -- AeroSpace's `enable toggle`, this one is reversible from the same key.
     { id = "toggleShortcutPause", binding = "Control+Shift+E" },
+
+    -- Every workspace and its windows on one screen.
+    { id = "toggleOverview", binding = "Control+Shift+O" },
 }
 
 for n = 1, 9 do
@@ -87,15 +78,18 @@ end
 
 local settings: OmniWMSettings = {
     general = {
-        -- Dwindle is the Hyprland-style BSP and the closest match to
-        -- AeroSpace's `tiles` + `auto` orientation. Niri is one key away.
-        defaultLayoutType = "dwindle",
+        -- Niri: a scrolling strip of columns. Every new window gets its own
+        -- column and nothing already open is resized. Dwindle, the
+        -- Hyprland-style BSP, is one key away per workspace (Ctrl+Shift+/).
+        defaultLayoutType = "niri",
         -- AeroSpace has no animations; keep it that way for latency.
         animationsEnabled = false,
         -- Pressing the key of the workspace you're on goes back, like
         -- `workspace --auto-back-and-forth`.
         workspaceAutoBackAndForth = true,
-        -- Needed by omniwmctl, which the `spaces` alias uses.
+        -- Ctrl+Shift+] on workspace 9 lands on 1, and [ on 1 lands on 9.
+        workspaceSwitchWrapAround = true,
+        -- Needed by omniwmctl, which the `workspaces` alias uses.
         ipcEnabled = true,
         -- Quit and reopen an app within two minutes and its windows go back to
         -- the workspace they were on, even over an assignToWorkspace rule.
@@ -117,9 +111,13 @@ local settings: OmniWMSettings = {
     },
 
     dwindle = {
-        -- Split direction follows the target tile's shape, the same instinct
-        -- as AeroSpace's `default-root-container-orientation = 'auto'`.
-        smartSplit = true,
+        -- Every new window opens as a column beside the focused one. Dwindle
+        -- splits side by side while a tile is wider than its height times this
+        -- multiplier, so a low value keeps it from ever stacking. smartSplit
+        -- has to stay off: it stacked the second window on a wide display.
+        -- Ctrl+Shift+J still stacks a pair by hand.
+        smartSplit = false,
+        splitWidthMultiplier = 0.2,
     },
 
     -- The focus border AeroSpace never had. Kept thin so it reads as a hint.
@@ -136,16 +134,65 @@ local settings: OmniWMSettings = {
 
     hotkeys = hotkeys,
 
+    -- Every workspace on the main display, so behaviour is identical on the
+    -- laptop alone and docked. These are written out as plain tables, not
+    -- built by a helper: Ctrl+Shift+/ saves the workspace's layoutType back
+    -- into this file, and OmniWM refuses to rewrite a computed value.
     workspaces = {
-        ws("1", "34265B22-08E5-4500-93FA-8916BAE0CF2A"),
-        ws("2", "4BEBDB20-A7A0-483E-8A74-4B42CB5F240A"),
-        ws("3", "1A00973A-FC02-48E9-9CA3-E044F135E4E2"),
-        ws("4", "4A37A01C-C4FD-42F0-880D-DC7D201F0FB0"),
-        ws("5", "F5945D26-ABD5-4148-BA4B-E09F08EE96C0"),
-        ws("6", "D4AC4421-DC21-44CD-AB53-0DEC82878258"),
-        ws("7", "6B4D796D-8D23-49AF-8AB0-75597AA607EA"),
-        ws("8", "3BB071F9-DE56-4DDE-9A5C-9A88DFB9BE32"),
-        ws("9", "61C8369E-71B9-4626-8D5E-3348597B0718"),
+        {
+            id = "34265B22-08E5-4500-93FA-8916BAE0CF2A",
+            name = "1",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "4BEBDB20-A7A0-483E-8A74-4B42CB5F240A",
+            name = "2",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "1A00973A-FC02-48E9-9CA3-E044F135E4E2",
+            name = "3",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "4A37A01C-C4FD-42F0-880D-DC7D201F0FB0",
+            name = "4",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "F5945D26-ABD5-4148-BA4B-E09F08EE96C0",
+            name = "5",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "D4AC4421-DC21-44CD-AB53-0DEC82878258",
+            name = "6",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "6B4D796D-8D23-49AF-8AB0-75597AA607EA",
+            name = "7",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "3BB071F9-DE56-4DDE-9A5C-9A88DFB9BE32",
+            name = "8",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
+        {
+            id = "61C8369E-71B9-4626-8D5E-3348597B0718",
+            name = "9",
+            layoutType = "default",
+            monitorAssignment = { type = "main" },
+        },
     },
 
     appRules = {
@@ -185,6 +232,17 @@ local settings: OmniWMSettings = {
         -- Transient recording / mic controls.
         { bundleId = "so.cap.desktop", layout = "float" },
         { bundleId = "ai.krisp.krispMac", layout = "float" },
+    },
+    niri = {
+        fitToVisibleContainerCount = true,
+        visibleContainerCount = 1,
+        infiniteLoop = true,
+        centerFocusedColumn = "never",
+        keepStripEndsOnScreen = false,
+    },
+    quakeTerminal = {
+        enabled = false,
+        provider = "ghostty",
     },
 }
 
